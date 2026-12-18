@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Explorer — Why does a scratched QR code still work?</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="section" id="intro">
+      <span class="eyebrow">Interactive Explorable</span>
+      <h1>Why does a scratched QR code still work?</h1>
+      <div class="intro-grid">
+        <div>
+          <p>
+            You have probably seen a QR code that was smudged, torn, or covered by a small sticker yet your phone camera still opened the link immediately.
+          </p>
+          <p class="muted">
+            That is not luck. QR codes are deliberately built with mathematical redundancy so scanners can reconstruct missing pieces.
+          </p>
+          <button type="button" class="btn btn-primary" id="startExploringBtn">Start exploring &darr;</button>
+        </div>
+        <div class="intro-qr-wrap">
+          <canvas id="introCanvas" width="156" height="156" aria-label="Intact example QR code"></canvas>
+          <span class="caption">Intact QR code (level M)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <h2>How QR codes store information</h2>
+      <p>
+        A QR code is a grid of black and white squares called <strong>modules</strong>. Some squares hold your message; others help the scanner find its bearings or recover from damage.
+      </p>
+      <p class="muted" style="font-size: 0.92rem;">
+        Click or tap a part below—or directly on the diagram—to highlight what it does.
+      </p>
+
+      <div class="anatomy-layout">
+        <div class="anatomy-canvas-wrap">
+          <canvas id="anatomyCanvas" width="240" height="240" aria-label="Interactive annotated QR code diagram"></canvas>
+          <span class="caption">Interactive diagram (version 2)</span>
+        </div>
+        <div>
+          <div class="part-list" role="tablist" aria-label="QR code parts">
+            <button type="button" class="part-btn active" data-part="modules">Black &amp; white modules (data)</button>
+            <button type="button" class="part-btn" data-part="finder">Three large corner finder patterns</button>
+            <button type="button" class="part-btn" data-part="timing">Timing &amp; alignment patterns</button>
+            <button type="button" class="part-btn" data-part="ec">Error correction / redundancy area</button>
+          </div>
+          <div class="part-explain" id="partExplain">
+            <strong>Black &amp; white modules</strong>
+            Each square represents a single bit: dark or light. Grouped together in bytes (and codewords), they encode the characters of the message.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Scratch it yourself</h2>
+      <p>
+        This is a real QR code generated in your browser. Drag with your mouse or finger to scratch away squares, and watch a real decoder (<span class="mono">jsQR</span>) try to read it in real time.
+      </p>
+
+      <div class="experiment-wrap">
+        <div class="canvas-stage">
+          <canvas id="qrCanvas" width="280" height="280" aria-label="Interactive scratchable QR code canvas"></canvas>
+          <span class="canvas-hint">Drag to scratch &bull; white erases modules</span>
+        </div>
+
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>Error correction level</label>
+            <div class="level-row" role="group" aria-label="Error correction level">
+              <button type="button" class="btn btn-sm btn-level" data-level="L">L</button>
+              <button type="button" class="btn btn-sm btn-level active" data-level="M">M</button>
+              <button type="button" class="btn btn-sm btn-level" data-level="Q">Q</button>
+              <button type="button" class="btn btn-sm btn-level" data-level="H">H</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="brushSize">Damage brush size: <span class="mono" id="brushSizeVal">18px</span></label>
+            <div class="slider-row">
+              <input type="range" id="brushSize" min="6" max="44" value="18" />
+              <button type="button" class="btn btn-sm" id="resetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="messageInput">Encoded message</label>
+            <div class="message-row">
+              <input type="text" id="messageInput" value="HELLO! QR codes recover data." maxlength="80" />
+              <button type="button" class="btn btn-sm" id="updateMsgBtn">Update</button>
+            </div>
+            <div class="presets-row">
+              <button type="button" class="preset-chip" data-msg="HELLO! QR codes recover data.">Default</button>
+              <button type="button" class="preset-chip" data-msg="HI">Short: HI</button>
+              <button type="button" class="preset-chip" data-msg="https://example.org/qr">URL</button>
+            </div>
+          </div>
+
+          <div class="readout" aria-live="polite">
+            <div class="readout-header">
+              <span class="mono" style="font-size: 0.78rem; color: var(--muted);">LIVE DECODER (jsQR)</span>
+              <span class="status-badge readable" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusText">Readable</span>
+              </span>
+            </div>
+            <div class="decoded-box" id="decodedOutput">HELLO! QR codes recover data.</div>
+            <div class="meta-stat">
+              <span>Approx. visible canvas area scratched:</span>
+              <span id="scratchPercent">0.0%</span>
+            </div>
+            <div class="meta-stat">
+              <span>Current matrix size:</span>
+              <span id="matrixInfo">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="levels">
+      <h2>The four error correction levels</h2>
+      <p>
+        QR codes use <strong>Reed-Solomon error correction</strong> to append extra backup data alongside the original message. You can choose how much backup space to reserve:
+      </p>
+
+      <div class="ec-table-wrap">
+        <table class="ec-table">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Approx. recovery</th>
+              <th>Recovery bar</th>
+              <th>Grid for current message</th>
+            </tr>
+          </thead>
+          <tbody id="ecTableBody">
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <strong>Important distinction:</strong> These percentages (7%, 15%, 25%, 30%) refer to approximate <strong>codeword recovery capacity</strong>—<em>not</em> the percentage of visible black-and-white squares you can safely erase.
+      </p>
+      <p class="muted">
+        Higher error correction protects more of your message, but it also requires extra space. For the same message, jumping from level <strong>L</strong> to <strong>H</strong> often produces a denser grid with more squares—or reduces the maximum message length that can fit inside a given QR code size.
+      </p>
+    </section>
+
+    <section class="section" id="limitations">
+      <h2>When does it stop working?</h2>
+      <p>
+        Not all scratches are equal. Try applying these three real damage patterns directly to the experiment canvas above and observe what happens to the live decoder:
+      </p>
+
+      <div class="damage-presets">
+        <button type="button" class="btn btn-sm" id="dmgCornerBtn">Scratch corner finder</button>
+        <button type="button" class="btn btn-sm" id="dmgCenterBtn">Hole in the center</button>
+        <button type="button" class="btn btn-sm" id="dmgTopBtn">Scratch across top edge</button>
+      </div>
+
+      <ul class="bullet-list">
+        <li><strong>Too much damage can make a QR code unreadable.</strong> Once more codewords are lost than the chosen level can mathematically solve, decoding fails.</li>
+        <li><strong>Damage to structural patterns is especially harmful.</strong> Erasing one of the three large corner finder patterns often breaks reading immediately even at level H.</li>
+        <li><strong>Damage location matters, not just damage quantity.</strong> A small scratch across format information or timing strips can hurt more than a larger hole right in the center of the data area.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="conclusion">
+      <h2>The short answer</h2>
+      <blockquote class="conclusion-quote">
+        “QR codes don't magically repair themselves. They contain extra information that helps scanners recover missing or damaged data. That's why a scratched QR code can still work.”
+      </blockquote>
+      <button type="button" class="btn btn-primary" id="repeatBtn">Repeat the experiment &uarr;</button>
+    </section>
+  </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
