@@ -12,4 +12,8 @@ Built With
 
 HTML, CSS and JavaScript.
 
+AI Use
+
 I used AI tools, including Gemini and ChatGPT, during development. They helped me with ideas, understanding technical concepts, debugging issues, and improving parts of the project. I also used them to review and refine some explanations.
+
+The scratching function was made by using gemini and to join it in the web , the four correction level bar graph and the details present there are done by using gemini.
